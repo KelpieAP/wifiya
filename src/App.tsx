@@ -17,8 +17,14 @@ import {
   ArrowLeft,
   Sparkles,
   Signal,
+  Code2,
+  HelpCircle,
 } from 'lucide-react';
 import type { HotspotStats, WifiPlan, WifiSession } from '../shared/types';
+import { LegalModal } from './components/LegalModals';
+import { ProjectStorySection } from './components/ProjectStorySection';
+
+const GITHUB_REPO_URL = 'https://github.com/KelpieAP/wifiya';
 
 function formatMoney(amount: number): string {
   return `$${amount.toFixed(2)} MXN`;
@@ -60,6 +66,7 @@ export default function App() {
   // Hotspot admin state
   const [stats, setStats] = useState<HotspotStats | null>(null);
   const [sessions, setSessions] = useState<WifiSession[]>([]);
+  const [legalModal, setLegalModal] = useState<'privacy' | 'howto' | 'code' | null>(null);
 
   const switchView = (next: 'portal' | 'hotspot') => {
     setView(next);
@@ -249,6 +256,25 @@ export default function App() {
                 Panel Hotspot
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setLegalModal('howto')}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-sky-600" />
+              Cómo funciona
+            </button>
+
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-bold text-sky-400 hover:bg-slate-800"
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              Ver el código
+            </a>
           </div>
         </div>
       </header>
@@ -260,6 +286,11 @@ export default function App() {
             <div className="mb-6 rounded-2xl bg-slate-900 p-6 text-white shadow-lg">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
+                  <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-[11px] font-bold tracking-wide text-slate-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+                    Hackatón México 2026 · Proyecto participante
+                  </div>
+                  <br />
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 px-2.5 py-1 text-xs font-medium text-sky-300">
                     <Signal className="h-3.5 w-3.5" />
                     {venue.venueName} · {venue.location}
@@ -729,7 +760,52 @@ export default function App() {
             </div>
           </div>
         )}
+
+        <ProjectStorySection
+          githubRepoUrl={GITHUB_REPO_URL}
+          onOpenCodeModal={() => setLegalModal('code')}
+        />
       </main>
+
+      <footer className="mt-12 border-t border-slate-200 bg-white/70 py-6">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-slate-500">
+          <div className="space-y-1">
+            <p className="font-medium text-slate-800">
+              Proyecto desarrollado para el <strong>Hackatón México 2026</strong> · Creado por{' '}
+              <strong>Kelpie Alcalá</strong> con asistencia de <strong>Antigravity</strong>.
+            </p>
+            <p className="text-[11px]">
+              <strong>WiFiYa</strong> integra pagos CoDi® mediante el API de pey. No es un producto
+              oficial de pey ni de Banco de México. El negocio de ejemplo y las sesiones
+              precargadas son ficticios para demostración.
+            </p>
+          </div>
+          <div className="flex items-center gap-4 font-semibold text-slate-900">
+            <button
+              type="button"
+              onClick={() => setLegalModal('privacy')}
+              className="cursor-pointer hover:underline"
+            >
+              Aviso de Privacidad
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalModal('howto')}
+              className="cursor-pointer hover:underline"
+            >
+              Cómo funciona
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {legalModal && (
+        <LegalModal
+          mode={legalModal}
+          githubRepoUrl={GITHUB_REPO_URL}
+          onClose={() => setLegalModal(null)}
+        />
+      )}
     </div>
   );
 }

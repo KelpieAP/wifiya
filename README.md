@@ -2,6 +2,8 @@
 
 Portal cautivo de **Wi-Fi de alta velocidad por hora o por día** con **CoDi®** vía **pey** a **$0.00 de comisión**, sin crear cuentas ni ingresar tarjetas.
 
+*Demo en vivo: https://wifiya.onrender.com · Video (máx. 3 min): https://youtu.be/F1csdrhxIfY*
+
 > **Por qué nace:** Cafeterías, coworkings, centrales camioneras y hoteles enfrentan comisiones bancarias que vuelven incosteables los micropagos de $15–$35 MXN por acceso a internet. WiFiYa permite comprar un pase de Wi-Fi en segundos con CoDi® QR o Push y liberar la sesión automáticamente vía webhook en cuanto se confirma el pago.
 
 ## Flujo de arquitectura

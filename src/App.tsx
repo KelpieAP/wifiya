@@ -231,6 +231,15 @@ export default function App() {
               Demo $0.01 MXN: {demoMode ? 'ON' : 'OFF'}
             </button>
 
+                        <a
+              href="https://youtu.be/F1csdrhxIfY"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
+            >
+              <span>▶</span>
+              Video Demo
+            </a>
             {/* View Switcher */}
             <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
               <button

@@ -15,15 +15,13 @@ import {
   Ban,
   RefreshCw,
   ArrowLeft,
-  Sparkles,
-  Signal,
-  Code2,
-  HelpCircle,
 } from 'lucide-react';
 import type { HotspotStats, WifiPlan, WifiSession } from '../shared/types';
 import { LegalModal } from './components/LegalModals';
 import { ProjectStorySection } from './components/ProjectStorySection';
 import { LiveEngineShowcase } from './components/LiveEngineShowcase';
+import { CompactMenu } from './components/CompactMenu';
+import { RevealSection } from './components/RevealSection';
 
 const GITHUB_REPO_URL = 'https://github.com/KelpieAP/wifiya';
 
@@ -53,7 +51,6 @@ export default function App() {
   });
   const [peyMode, setPeyMode] = useState<'production' | 'sandbox'>('sandbox');
 
-  // Portal client state
   const [selectedPlanId, setSelectedPlanId] = useState<string>('plan-3h');
   const [paymentMethod, setPaymentMethod] = useState<'qr' | 'push'>('qr');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -64,7 +61,6 @@ export default function App() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [tick, setTick] = useState(0);
 
-  // Hotspot admin state
   const [stats, setStats] = useState<HotspotStats | null>(null);
   const [sessions, setSessions] = useState<WifiSession[]>([]);
   const [legalModal, setLegalModal] = useState<'privacy' | 'howto' | 'code' | null>(null);
@@ -115,13 +111,11 @@ export default function App() {
     }
   }, [view, loadHotspot]);
 
-  // Countdown tick for active Wi-Fi session
   useEffect(() => {
     const id = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(id);
   }, []);
 
-  // Poll pending session for CoDi payment confirmation
   useEffect(() => {
     if (!activeSession || activeSession.status !== 'pending') return;
     const id = setInterval(async () => {
@@ -155,9 +149,7 @@ export default function App() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'No se pudo generar el cobro CoDi');
-      }
+      if (!res.ok) throw new Error(data.error || 'No se pudo generar el cobro CoDi');
       setActiveSession(data.session);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error inesperado');
@@ -170,13 +162,9 @@ export default function App() {
     if (!activeSession) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/sessions/${activeSession.id}/simulate-pay`, {
-        method: 'POST',
-      });
+      const res = await fetch(`/api/sessions/${activeSession.id}/simulate-pay`, { method: 'POST' });
       const data = await res.json();
-      if (res.ok && data.session) {
-        setActiveSession(data.session);
-      }
+      if (res.ok && data.session) setActiveSession(data.session);
     } finally {
       setLoading(false);
     }
@@ -196,303 +184,177 @@ export default function App() {
   const selectedPlan = plans.find((p) => p.id === selectedPlanId) || plans[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <div className="min-h-screen text-[#0B192C]">
+      {/* Airy Top Nav */}
+      <header className="sticky top-0 z-30 border-b border-[#CFE8FA] bg-[#E8F4FE]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-10">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-sky-400 shadow-sm">
-              <Wifi className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-slate-900">WiFiYa</span>
-                <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
-                  CoDi® · $0 comisión
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">
-                Red: <span className="font-mono font-medium text-slate-700">{venue.ssid}</span>
-              </p>
-            </div>
+            <span className="text-xl font-extrabold tracking-tight">WiFiYa</span>
+            <span className="hidden text-sm font-medium text-[#0284C7] sm:inline">
+              · Portal Cautivo CoDi®
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Demo $0.01 Toggle */}
+          <div className="flex items-center gap-5 text-xs font-semibold text-[#3B5978]">
             <button
               type="button"
-              onClick={() => setDemoMode((d) => !d)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                demoMode
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
+              onClick={() => switchView('portal')}
+              className={`hidden cursor-pointer sm:inline ${view === 'portal' ? 'text-[#0284C7]' : 'hover:text-[#0B192C]'}`}
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              Demo $0.01 MXN: {demoMode ? 'ON' : 'OFF'}
+              Pases de acceso
             </button>
-
-                        <a
-              href="https://youtu.be/F1csdrhxIfY"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 hover:bg-neutral-100"
-            >
-              <span>▶</span>
-              Video Demo
-            </a>
-            {/* View Switcher */}
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => switchView('portal')}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                  view === 'portal'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Portal Cliente
-              </button>
-              <button
-                type="button"
-                onClick={() => switchView('hotspot')}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                  view === 'hotspot'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Panel Hotspot
-              </button>
-            </div>
-
             <button
               type="button"
-              onClick={() => setLegalModal('howto')}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              onClick={() => switchView('hotspot')}
+              className={`hidden cursor-pointer sm:inline ${view === 'hotspot' ? 'text-[#0284C7]' : 'hover:text-[#0B192C]'}`}
             >
-              <HelpCircle className="h-3.5 w-3.5 text-sky-600" />
-              Cómo funciona
+              Panel Hotspot
             </button>
-
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-bold text-sky-400 hover:bg-slate-800"
-            >
-              <Code2 className="h-3.5 w-3.5" />
-              Ver el código
-            </a>
+            <CompactMenu
+              isDemoPesoMode={demoMode}
+              onToggleDemoPeso={() => setDemoMode((d) => !d)}
+              peyMode={peyMode}
+              videoUrl="https://youtu.be/F1csdrhxIfY"
+              githubRepoUrl={GITHUB_REPO_URL}
+              view={view}
+              onSwitchView={switchView}
+              onOpenHowTo={() => setLegalModal('howto')}
+              onOpenCode={() => setLegalModal('code')}
+              onOpenPrivacy={() => setLegalModal('privacy')}
+            />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-10">
         {view === 'portal' ? (
-          <div className="mx-auto max-w-2xl">
-            {/* Captive Portal Header */}
-            <div className="mb-6 rounded-2xl bg-slate-900 p-6 text-white shadow-lg">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-[11px] font-bold tracking-wide text-slate-200">
-                    <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
-                    Hackatón México 2026 · Proyecto participante
-                  </div>
-                  <br />
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 px-2.5 py-1 text-xs font-medium text-sky-300">
-                    <Signal className="h-3.5 w-3.5" />
-                    {venue.venueName} · {venue.location}
-                  </div>
-                  <h1 className="mt-2.5 text-2xl font-bold tracking-tight">
-                    Conéctate a Wi-Fi de alta velocidad al instante
-                  </h1>
-                  <p className="mt-1 text-sm text-slate-300">
-                    Sin crear cuentas, sin contraseñas y sin meter tarjeta. Paga tu pase con{' '}
-                    <span className="font-semibold text-sky-300">CoDi®</span> vía{' '}
-                    <span className="font-semibold text-white">pey</span> y navega en segundos.
-                  </p>
-                </div>
+          <>
+            {/* Concentric WiFi Rings Hero */}
+            <section className="mx-auto max-w-3xl pb-10 text-center">
+              <div className="wifi-rings mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#BAE6FD] bg-white">
+                <Wifi className="h-8 w-8 text-[#0284C7]" />
               </div>
-            </div>
+              <div className="font-mono text-xs font-bold text-[#0284C7]">
+                {venue.venueName} · {venue.ssid}
+              </div>
+              <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
+                Conéctate al instante pagando con CoDi®.
+              </h1>
+              <p className="mt-3 text-base text-[#476482]">
+                Elige tu pase tipo boarding pass, escanea el QR bancario y navega en 3 segundos sin
+                tarjetas ni registros.
+              </p>
+            </section>
 
-            {/* State 1: Active / Unlocked Wi-Fi Pass */}
             {activeSession && activeSession.status === 'active' ? (
-              <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
-                    <CheckCircle2 className="h-7 w-7" />
-                  </div>
-                  <div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                      Acceso Wi-Fi liberado ({activeSession.paidVia === 'webhook' ? 'Webhook pey' : activeSession.paidVia === 'polling' ? 'Verificado pey' : 'Simulación'})
-                    </span>
-                    <h2 className="text-xl font-bold text-slate-900">
-                      ¡Ya estás conectado a {venue.ssid}!
-                    </h2>
-                  </div>
-                </div>
-
-                {/* Live Timer & Speed */}
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
-                    <div className="flex items-center justify-center gap-1 text-xs font-medium text-slate-500">
-                      <Clock className="h-3.5 w-3.5 text-sky-600" />
-                      Tiempo restante
+              <RevealSection>
+                <div className="mx-auto max-w-3xl rounded-3xl border border-emerald-200 bg-white p-7 shadow-lg">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                        <CheckCircle2 className="h-7 w-7" />
+                      </div>
+                      <div>
+                        <span className="text-xs font-bold text-emerald-700">● CONECTADO A {venue.ssid}</span>
+                        <h2 className="text-xl font-extrabold">Acceso Wi-Fi liberado</h2>
+                      </div>
                     </div>
-                    <div className="mt-1 font-mono text-2xl font-bold text-slate-900" data-tick={tick}>
-                      {formatCountdown(activeSession.expiresAt)}
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
-                    <div className="flex items-center justify-center gap-1 text-xs font-medium text-slate-500">
-                      <Zap className="h-3.5 w-3.5 text-sky-600" />
-                      Velocidad asignada
-                    </div>
-                    <div className="mt-1 text-2xl font-bold text-sky-600">
-                      {activeSession.speedMbps} Mbps
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
-                    <div className="flex items-center justify-center gap-1 text-xs font-medium text-slate-500">
-                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                      Comisión CoDi®
-                    </div>
-                    <div className="mt-1 text-2xl font-bold text-emerald-600">$0.00</div>
-                  </div>
-                </div>
-
-                {/* Voucher Code */}
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/70 p-4">
-                  <div>
-                    <p className="text-xs font-medium text-sky-800">
-                      Código de pase para tus otros dispositivos ({activeSession.planName})
-                    </p>
-                    <p className="mt-0.5 font-mono text-lg font-bold tracking-wider text-slate-900">
-                      {activeSession.voucherCode}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyVoucher(activeSession.voucherCode)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                  >
-                    {copiedCode ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-                    {copiedCode ? 'Copiado' : 'Copiar código'}
-                  </button>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                  <span>
-                    Dispositivo: <strong className="text-slate-700">{activeSession.deviceLabel}</strong> ({activeSession.macPreview})
-                  </span>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => switchView('hotspot')}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      Ver en Panel Hotspot
-                    </button>
                     <button
                       type="button"
                       onClick={() => setActiveSession(null)}
-                      className="rounded-lg bg-sky-600 px-3 py-1.5 font-semibold text-white hover:bg-sky-700"
+                      className="cursor-pointer rounded-xl bg-[#0284C7] px-4 py-2 text-xs font-bold text-white"
                     >
                       Comprar otro pase
                     </button>
                   </div>
-                </div>
-              </div>
-            ) : activeSession && activeSession.status === 'pending' ? (
-              /* State 2: Pending CoDi Payment */
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <button
-                  type="button"
-                  onClick={() => setActiveSession(null)}
-                  className="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Cambiar plan o método
-                </button>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                  <div>
-                    <h2 className="text-lg font-bold text-slate-900">
-                      {activeSession.planName} · {activeSession.speedMbps} Mbps
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Dispositivo: {activeSession.deviceLabel} · Modo:{' '}
-                      <span className="font-semibold uppercase">{activeSession.peyMode}</span>
-                    </p>
+                  <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                    <div className="rounded-2xl border border-[#CFE8FA] bg-[#F7FBFF] p-4 text-center">
+                      <div className="text-xs text-[#476482]">Tiempo restante</div>
+                      <div className="mt-1 font-mono text-2xl font-bold" data-tick={tick}>
+                        {formatCountdown(activeSession.expiresAt)}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-[#CFE8FA] bg-[#F7FBFF] p-4 text-center">
+                      <div className="text-xs text-[#476482]">Velocidad</div>
+                      <div className="mt-1 font-mono text-2xl font-bold text-emerald-700">
+                        {activeSession.speedMbps} Mbps
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-[#CFE8FA] bg-[#F7FBFF] p-4 text-center">
+                      <div className="text-xs text-[#476482]">Voucher</div>
+                      <div className="mt-1 font-mono text-lg font-bold text-[#0284C7]">
+                        {activeSession.voucherCode}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-slate-900">
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CFE8FA] bg-[#F0F9FF] px-5 py-3.5">
+                    <span className="text-xs text-[#3B5978]">
+                      Comparte el código con tus otros dispositivos ({activeSession.deviceLabel})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyVoucher(activeSession.voucherCode)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0B192C] px-3.5 py-2 text-xs font-semibold text-white"
+                    >
+                      {copiedCode ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedCode ? 'Copiado' : 'Copiar código'}
+                    </button>
+                  </div>
+                </div>
+              </RevealSection>
+            ) : activeSession && activeSession.status === 'pending' ? (
+              <RevealSection>
+                <div className="mx-auto max-w-xl rounded-3xl border border-[#CFE8FA] bg-white p-7 shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSession(null)}
+                    className="mb-4 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#476482] hover:text-[#0B192C]"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" /> Cambiar plan o método
+                  </button>
+                  <div className="flex items-center justify-between border-b border-[#E0F2FE] pb-4">
+                    <div>
+                      <h2 className="text-lg font-bold">{activeSession.planName} · {activeSession.speedMbps} Mbps</h2>
+                      <p className="text-xs text-[#476482]">{activeSession.deviceLabel}</p>
+                    </div>
+                    <div className="font-mono text-2xl font-bold text-[#0284C7]">
                       {formatMoney(activeSession.chargedAmountMxn)}
                     </div>
-                    {activeSession.isDemo && (
-                      <span className="text-[11px] font-medium text-emerald-700">
-                        Precio demo (normal {formatMoney(activeSession.amountMxn)})
-                      </span>
-                    )}
                   </div>
-                </div>
 
-                {activeSession.paymentMethod === 'qr' ? (
-                  <div className="mt-6 flex flex-col items-center text-center">
-                    <p className="text-sm font-medium text-slate-700">
-                      Escanea este QR desde tu app bancaria con <strong>CoDi®</strong>
-                    </p>
-                    {activeSession.qrDataUrl && (
-                      <div className="mt-4 rounded-2xl border-2 border-slate-900 bg-white p-3 shadow-sm">
-                        <img
-                          src={activeSession.qrDataUrl}
-                          alt="QR CoDi WiFiYa"
-                          className="h-56 w-56"
-                        />
-                      </div>
-                    )}
-                    <div className="mt-4 flex items-center gap-2 text-xs text-sky-700">
-                      <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                      Esperando confirmación instantánea vía webhook de pey...
+                  {activeSession.paymentMethod === 'qr' && activeSession.qrDataUrl ? (
+                    <div className="mt-6 text-center">
+                      <img src={activeSession.qrDataUrl} alt="QR CoDi WiFiYa" className="mx-auto h-52 w-52 rounded-2xl border-2 border-[#0B192C] p-2" />
+                      <p className="mt-3 text-xs font-semibold">Escanea desde tu app bancaria con CoDi®</p>
                     </div>
-                  </div>
-                ) : (
-                  <div className="mt-6 rounded-2xl border border-sky-200 bg-sky-50 p-6 text-center">
-                    <Smartphone className="mx-auto h-10 w-10 text-sky-600" />
-                    <h3 className="mt-3 text-base font-bold text-slate-900">
-                      Notificación CoDi® Push enviada
-                    </h3>
-                    <p className="mt-1 text-sm text-slate-600">
-                      Revisa tu app bancaria en el número{' '}
-                      <strong className="font-mono">{activeSession.phoneMasked}</strong> y aprueba el
-                      cobro de <strong>{formatMoney(activeSession.chargedAmountMxn)}</strong>.
-                    </p>
-                    <div className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-sky-700">
-                      <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                      Liberaremos tu Wi-Fi automáticamente al confirmarse el pago...
+                  ) : (
+                    <div className="mt-6 rounded-2xl border border-[#CFE8FA] bg-[#F0F9FF] p-6 text-center">
+                      <Smartphone className="mx-auto h-9 w-9 text-[#0284C7]" />
+                      <p className="mt-2 text-sm font-bold">Push enviado al {activeSession.phoneMasked}</p>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                <div className="mt-6 flex flex-col items-center gap-2 border-t border-slate-100 pt-4">
+                  <div className="mt-4 flex items-center justify-center gap-2 text-xs font-medium text-[#0284C7]">
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                    Esperando confirmación vía webhook de pey...
+                  </div>
+
                   <button
                     type="button"
                     disabled={loading}
                     onClick={handleSimulatePay}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    className="mt-5 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] py-2.5 text-xs font-bold text-[#0284C7]"
                   >
-                    <Zap className="h-3.5 w-3.5 text-amber-500" />
-                    Simular pago aprobado (vista rápida para jueces)
+                    <Zap className="h-3.5 w-3.5" /> Simular pago aprobado (vista rápida)
                   </button>
                 </div>
-              </div>
+              </RevealSection>
             ) : (
-              /* State 3: Select Plan & Pay */
-              <div className="space-y-5">
-                {/* Plan Cards */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <RevealSection>
+                {/* 3 Boarding-Pass Style WiFi Plan Tickets */}
+                <div className="grid gap-6 md:grid-cols-3">
                   {plans.map((plan) => {
                     const selected = plan.id === selectedPlanId;
                     const displayPrice = demoMode ? 0.01 : plan.priceMxn;
@@ -501,118 +363,91 @@ export default function App() {
                         key={plan.id}
                         type="button"
                         onClick={() => setSelectedPlanId(plan.id)}
-                        className={`relative flex flex-col justify-between rounded-2xl border p-4 text-left transition ${
+                        className={`boarding-pass cursor-pointer rounded-3xl border bg-white p-7 text-left shadow-md ${
                           selected
-                            ? 'border-sky-500 bg-sky-50/60 ring-2 ring-sky-500/30'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
+                            ? 'border-2 border-[#0284C7] ring-4 ring-sky-500/10'
+                            : 'border-[#CFE8FA] hover:border-[#0284C7]'
                         }`}
                       >
-                        {plan.badge && (
-                          <span className="absolute -top-2.5 right-3 rounded-full bg-sky-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
-                            {plan.badge}
-                          </span>
-                        )}
-                        <div>
-                          <div className="text-xs font-semibold uppercase tracking-wide text-sky-700">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] font-bold text-[#0284C7] uppercase">
                             {plan.durationLabel}
-                          </div>
-                          <div className="mt-0.5 text-base font-bold text-slate-900">{plan.name}</div>
-                          <p className="mt-1 text-xs text-slate-500">{plan.description}</p>
+                          </span>
+                          {plan.badge && (
+                            <span className="rounded-full bg-[#0284C7] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                              {plan.badge}
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-2 text-3xl font-extrabold">
+                          ${displayPrice.toFixed(2)} <span className="text-sm font-semibold text-[#476482]">MXN</span>
+                        </div>
+                        <div className="mt-1 text-sm font-bold">{plan.name}</div>
+                        <div className="mt-1 text-xs text-[#476482]">
+                          {plan.speedMbps} Mbps · {plan.maxDevices} dispositivo(s)
                         </div>
 
-                        <div className="mt-4 border-t border-slate-200/70 pt-3">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-xl font-extrabold text-slate-900">
-                              ${displayPrice.toFixed(2)}
-                            </span>
-                            <span className="text-xs font-medium text-slate-500">MXN</span>
-                          </div>
-                          {demoMode && (
-                            <div className="text-[11px] text-slate-400 line-through">
-                              ${plan.priceMxn.toFixed(2)} MXN
-                            </div>
-                          )}
-                          <div className="mt-1.5 flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                            <span className="inline-flex items-center gap-1">
-                              <Zap className="h-3 w-3 text-sky-600" />
-                              {plan.speedMbps} Mbps
-                            </span>
-                            <span>·</span>
-                            <span>{plan.maxDevices} disp.</span>
-                          </div>
+                        <div className="-mx-7 my-5 border-t-2 border-dashed border-[#E0F2FE]" />
+
+                        <div className="flex items-center justify-between text-xs font-bold text-[#0284C7]">
+                          <span>{selected ? '● Pase seleccionado' : 'Seleccionar pase →'}</span>
+                          <span className="font-mono text-[11px] text-slate-400">{plan.speedMbps}M</span>
                         </div>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Device + Payment Method Card */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {/* Checkout & Device Bar */}
+                <div className="mt-8 rounded-3xl border border-[#CFE8FA] bg-white p-7 shadow-sm">
+                  <div className="grid gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Nombre de tu dispositivo
-                      </label>
+                      <label className="block text-xs font-bold text-[#3B5978]">Nombre de tu dispositivo</label>
                       <input
                         type="text"
                         value={deviceLabel}
                         onChange={(e) => setDeviceLabel(e.target.value)}
-                        placeholder="Ej. Laptop de Ana"
-                        className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                        className="mt-1.5 w-full rounded-xl border border-[#BAE6FD] bg-[#F7FBFF] px-3.5 py-2.5 text-sm"
                       />
                     </div>
-
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Método de pago CoDi® ($0 comisión)
-                      </label>
+                      <label className="block text-xs font-bold text-[#3B5978]">Método CoDi® ($0 comisión)</label>
                       <div className="mt-1.5 grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           onClick={() => setPaymentMethod('qr')}
-                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
-                            paymentMethod === 'qr'
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold ${
+                            paymentMethod === 'qr' ? 'border-[#0284C7] bg-[#0284C7] text-white' : 'border-[#BAE6FD] bg-white'
                           }`}
                         >
-                          <QrCode className="h-4 w-4" />
-                          QR CoDi®
+                          <QrCode className="h-4 w-4" /> QR CoDi®
                         </button>
                         <button
                           type="button"
                           onClick={() => setPaymentMethod('push')}
-                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
-                            paymentMethod === 'push'
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold ${
+                            paymentMethod === 'push' ? 'border-[#0284C7] bg-[#0284C7] text-white' : 'border-[#BAE6FD] bg-white'
                           }`}
                         >
-                          <Smartphone className="h-4 w-4" />
-                          CoDi® Push
+                          <Smartphone className="h-4 w-4" /> Push celular
                         </button>
                       </div>
                     </div>
                   </div>
 
                   {paymentMethod === 'push' && (
-                    <div className="mt-4">
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Número celular con CoDi® activo (10 dígitos)
-                      </label>
-                      <input
-                        type="tel"
-                        maxLength={10}
-                        value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                        placeholder="5512345678"
-                        className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-                      />
-                    </div>
+                    <input
+                      type="tel"
+                      maxLength={10}
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="Celular 10 dígitos con CoDi® activo"
+                      className="mt-4 w-full rounded-xl border border-[#BAE6FD] bg-[#F7FBFF] px-3.5 py-2.5 font-mono text-sm"
+                    />
                   )}
 
                   {error && (
-                    <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                    <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
                       {error}
                     </div>
                   )}
@@ -621,144 +456,102 @@ export default function App() {
                     type="button"
                     disabled={loading || !selectedPlan}
                     onClick={handleStartCharge}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-sky-700 disabled:opacity-60"
+                    className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0284C7] py-4 text-sm font-bold text-white shadow-sm hover:bg-[#0369A1] disabled:opacity-60"
                   >
                     <Wifi className="h-4 w-4" />
                     {loading
                       ? 'Generando cobro CoDi®...'
                       : `Pagar ${formatMoney(demoMode ? 0.01 : selectedPlan?.priceMxn ?? 15)} y conectar ahora`}
                   </button>
-
-                  <p className="mt-2.5 text-center text-[11px] text-slate-500">
-                    Procesado directo de banco a banco con <strong>CoDi®</strong> vía <strong>pey</strong> ({peyMode}).
-                  </p>
                 </div>
-              </div>
+
+                {/* Live Voucher & Speed Gauge Preview Strip */}
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#CFE8FA] bg-white px-7 py-5">
+                  <div>
+                    <div className="font-mono text-[11px] font-bold text-emerald-700">● VOUCHER ACTIVO TRAS SPEI</div>
+                    <div className="text-lg font-extrabold">Código de acceso liberado automáticamente</div>
+                    <div className="text-xs text-[#476482]">Red: {venue.ssid}</div>
+                  </div>
+                  <div className="flex items-center gap-6">
+                    <div className="rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-2 text-center">
+                      <div className="text-[10px] text-[#476482]">VOUCHER</div>
+                      <div className="font-mono text-base font-bold text-[#0284C7]">WIFI-8492-MX</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[10px] text-[#476482]">VELOCIDAD</div>
+                      <div className="font-mono text-xl font-bold text-emerald-700">
+                        {selectedPlan?.speedMbps || 150} Mbps
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </RevealSection>
             )}
-          </div>
+          </>
         ) : (
-          /* Hotspot Operator Panel (/hotspot) */
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-                  <Router className="h-6 w-6 text-sky-600" />
-                  Panel Hotspot · {venue.venueName}
-                </h1>
-                <p className="text-sm text-slate-500">
-                  Monitoreo en vivo de pases Wi-Fi cobrados con CoDi® a $0.00 comisión.
-                </p>
+          <RevealSection>
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 className="flex items-center gap-2 text-2xl font-bold">
+                    <Router className="h-6 w-6 text-[#0284C7]" /> Panel Hotspot · {venue.venueName}
+                  </h1>
+                  <p className="text-sm text-[#476482]">Monitoreo en vivo de pases Wi-Fi cobrados con CoDi®.</p>
+                </div>
+                <button type="button" onClick={loadHotspot} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#BAE6FD] bg-white px-3.5 py-2 text-xs font-semibold">
+                  <RefreshCw className="h-3.5 w-3.5" /> Actualizar
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={loadHotspot}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-                Actualizar
-              </button>
-            </div>
 
-            {/* KPI Cards */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <Users className="h-4 w-4 text-sky-600" />
-                  Dispositivos activos
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-2xl border border-[#CFE8FA] bg-white p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-[#476482]"><Users className="h-4 w-4 text-[#0284C7]" /> Activos</div>
+                  <div className="mt-1 text-2xl font-bold">{stats?.activeSessions ?? 0}</div>
                 </div>
-                <div className="mt-1.5 text-2xl font-bold text-slate-900">
-                  {stats?.activeSessions ?? 0}
+                <div className="rounded-2xl border border-[#CFE8FA] bg-white p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-[#476482]"><DollarSign className="h-4 w-4 text-emerald-600" /> Ingresos</div>
+                  <div className="mt-1 text-2xl font-bold">${(stats?.totalRevenueMxn ?? 0).toFixed(2)}</div>
                 </div>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <DollarSign className="h-4 w-4 text-emerald-600" />
-                  Ingresos hoy
+                <div className="rounded-2xl border border-[#CFE8FA] bg-white p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-[#476482]"><Wifi className="h-4 w-4 text-[#0284C7]" /> Pases</div>
+                  <div className="mt-1 text-2xl font-bold">{stats?.totalPassesSold ?? 0}</div>
                 </div>
-                <div className="mt-1.5 text-2xl font-bold text-slate-900">
-                  ${(stats?.totalRevenueMxn ?? 0).toFixed(2)}
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                  <div className="flex items-center gap-1.5 text-xs text-emerald-800"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Ahorro</div>
+                  <div className="mt-1 text-2xl font-bold text-emerald-700">${(stats?.commissionSavedMxn ?? 0).toFixed(2)}</div>
                 </div>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <Wifi className="h-4 w-4 text-sky-600" />
-                  Pases vendidos
-                </div>
-                <div className="mt-1.5 text-2xl font-bold text-slate-900">
-                  {stats?.totalPassesSold ?? 0}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-800">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                  Comisiones ahorradas
-                </div>
-                <div className="mt-1.5 text-2xl font-bold text-emerald-700">
-                  ${(stats?.commissionSavedMxn ?? 0).toFixed(2)}
-                </div>
-              </div>
-            </div>
 
-            {/* Sessions Table */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-100 px-5 py-3.5">
-                <h2 className="text-sm font-bold text-slate-900">Sesiones y pases recientes</h2>
-              </div>
-              <div className="overflow-x-auto">
+              <div className="overflow-hidden rounded-2xl border border-[#CFE8FA] bg-white">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500">
+                  <thead className="bg-[#F0F9FF] text-[#3B5978]">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Dispositivo</th>
-                      <th className="px-4 py-3 font-semibold">Plan / Velocidad</th>
+                      <th className="px-4 py-3 font-semibold">Plan</th>
                       <th className="px-4 py-3 font-semibold">Código</th>
-                      <th className="px-4 py-3 font-semibold">Método</th>
                       <th className="px-4 py-3 font-semibold">Estado</th>
                       <th className="px-4 py-3 font-semibold text-right">Acción</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#E0F2FE]">
                     {sessions.map((s) => (
-                      <tr key={s.id} className="hover:bg-slate-50/60">
-                        <td className="px-4 py-3">
-                          <div className="font-semibold text-slate-900">{s.deviceLabel}</div>
-                          <div className="font-mono text-[11px] text-slate-400">{s.macPreview}</div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-slate-800">{s.planName}</div>
-                          <div className="text-[11px] text-slate-500">
-                            {s.speedMbps} Mbps · {formatMoney(s.chargedAmountMxn)}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 font-mono font-semibold text-slate-700">
-                          {s.voucherCode}
-                        </td>
-                        <td className="px-4 py-3 uppercase text-slate-600">
-                          CoDi® {s.paymentMethod}
-                        </td>
+                      <tr key={s.id}>
+                        <td className="px-4 py-3 font-semibold">{s.deviceLabel}</td>
+                        <td className="px-4 py-3">{s.planName} · {s.speedMbps} Mbps</td>
+                        <td className="px-4 py-3 font-mono font-bold">{s.voucherCode}</td>
                         <td className="px-4 py-3">
                           {s.status === 'active' ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-800">
-                              Activo · {formatCountdown(s.expiresAt)}
-                            </span>
-                          ) : s.status === 'pending' ? (
-                            <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-800">
-                              Pendiente
+                              <Clock className="h-3 w-3" /> {formatCountdown(s.expiresAt)}
                             </span>
                           ) : (
-                            <span className="inline-flex rounded-full bg-slate-200 px-2.5 py-0.5 font-semibold text-slate-600">
-                              {s.status === 'revoked' ? 'Revocado' : 'Expirado'}
-                            </span>
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">{s.status}</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {s.status === 'active' && (
-                            <button
-                              type="button"
-                              onClick={() => handleRevoke(s.id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 font-semibold text-red-600 hover:bg-red-50"
-                            >
-                              <Ban className="h-3 w-3" />
-                              Revocar
+                            <button type="button" onClick={() => handleRevoke(s.id)} className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-red-600">
+                              <Ban className="h-3 w-3" /> Revocar
                             </button>
                           )}
                         </td>
@@ -768,55 +561,45 @@ export default function App() {
                 </table>
               </div>
             </div>
-          </div>
+          </RevealSection>
         )}
 
-        <LiveEngineShowcase />
-        <ProjectStorySection
-          githubRepoUrl={GITHUB_REPO_URL}
-          onOpenCodeModal={() => setLegalModal('code')}
-        />
+        <RevealSection delayMs={80}>
+          <LiveEngineShowcase />
+        </RevealSection>
+        <RevealSection delayMs={140}>
+          <ProjectStorySection
+            githubRepoUrl={GITHUB_REPO_URL}
+            onOpenCodeModal={() => setLegalModal('code')}
+          />
+        </RevealSection>
       </main>
 
-      <footer className="mt-12 border-t border-slate-200 bg-white/70 py-6">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-slate-500">
+      <footer className="border-t border-[#CFE8FA] bg-white py-7">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-xs text-[#476482] sm:px-10">
           <div className="space-y-1">
-            <p className="font-medium text-slate-800">
+            <p className="font-medium text-[#0B192C]">
               Proyecto desarrollado para el <strong>Hackatón México 2026</strong> · Creado por{' '}
               <strong>Kelpie Alcalá</strong>.
             </p>
             <p className="text-[11px]">
               <strong>WiFiYa</strong> integra pagos CoDi® mediante el API de pey. No es un producto
-              oficial de pey ni de Banco de México. El negocio de ejemplo y las sesiones
-              precargadas son ficticios para demostración.
+              oficial de pey ni de Banco de México. El negocio de ejemplo y las sesiones precargadas
+              son ficticios para demostración.
             </p>
           </div>
-          <div className="flex items-center gap-4 font-semibold text-slate-900">
-            <button
-              type="button"
-              onClick={() => setLegalModal('privacy')}
-              className="cursor-pointer hover:underline"
-            >
+          <div className="flex items-center gap-4 font-semibold text-[#0B192C]">
+            <button type="button" onClick={() => setLegalModal('privacy')} className="cursor-pointer hover:underline">
               Aviso de Privacidad
             </button>
-            <button
-              type="button"
-              onClick={() => setLegalModal('howto')}
-              className="cursor-pointer hover:underline"
-            >
+            <button type="button" onClick={() => setLegalModal('howto')} className="cursor-pointer hover:underline">
               Cómo funciona
             </button>
           </div>
         </div>
       </footer>
 
-      {legalModal && (
-        <LegalModal
-          mode={legalModal}
-          githubRepoUrl={GITHUB_REPO_URL}
-          onClose={() => setLegalModal(null)}
-        />
-      )}
+      {legalModal && <LegalModal mode={legalModal} githubRepoUrl={GITHUB_REPO_URL} onClose={() => setLegalModal(null)} />}
     </div>
   );
 }

@@ -19,7 +19,6 @@ import {
 import type { HotspotStats, WifiPlan, WifiSession } from '../shared/types';
 import { LegalModal } from './components/LegalModals';
 import { ProjectStorySection } from './components/ProjectStorySection';
-import { LiveEngineShowcase } from './components/LiveEngineShowcase';
 import { CompactMenu } from './components/CompactMenu';
 import { RevealSection } from './components/RevealSection';
 
@@ -59,6 +58,22 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [resetting, setResetting] = useState(false);
+
+  const handleReset = async () => {
+    setResetting(true);
+    try {
+      const res = await fetch('/api/reset', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) {
+        if (data.stats) setStats(data.stats);
+        if (data.sessions) setSessions(data.sessions);
+        setActiveSession(null);
+      }
+    } finally {
+      setResetting(false);
+    }
+  };
   const [tick, setTick] = useState(0);
 
   const [stats, setStats] = useState<HotspotStats | null>(null);
@@ -218,6 +233,8 @@ export default function App() {
               githubRepoUrl={GITHUB_REPO_URL}
               view={view}
               onSwitchView={switchView}
+              onReset={() => void handleReset()}
+              resetting={resetting}
               onOpenHowTo={() => setLegalModal('howto')}
               onOpenCode={() => setLegalModal('code')}
               onOpenPrivacy={() => setLegalModal('privacy')}
@@ -357,7 +374,6 @@ export default function App() {
                 <div className="grid gap-6 md:grid-cols-3">
                   {plans.map((plan) => {
                     const selected = plan.id === selectedPlanId;
-                    const displayPrice = demoMode ? 0.01 : plan.priceMxn;
                     return (
                       <button
                         key={plan.id}
@@ -379,8 +395,15 @@ export default function App() {
                             </span>
                           )}
                         </div>
-                        <div className="mt-2 text-3xl font-extrabold">
-                          ${displayPrice.toFixed(2)} <span className="text-sm font-semibold text-[#476482]">MXN</span>
+                        <div className="mt-2 flex flex-wrap items-baseline gap-2">
+                          <span className="text-3xl font-extrabold">
+                            ${plan.priceMxn.toFixed(2)} <span className="text-sm font-semibold text-[#476482]">MXN</span>
+                          </span>
+                          {demoMode && (
+                            <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
+                              Demo $0.01
+                            </span>
+                          )}
                         </div>
                         <div className="mt-1 text-sm font-bold">{plan.name}</div>
                         <div className="mt-1 text-xs text-[#476482]">
@@ -468,7 +491,7 @@ export default function App() {
                 {/* Live Voucher & Speed Gauge Preview Strip */}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#CFE8FA] bg-white px-7 py-5">
                   <div>
-                    <div className="font-mono text-[11px] font-bold text-emerald-700">● VOUCHER ACTIVO TRAS SPEI</div>
+                    <div className="font-mono text-[11px] font-bold text-[#0284C7]">● VISTA PREVIA DEL PASE (SE ACTIVA AL PAGAR)</div>
                     <div className="text-lg font-extrabold">Código de acceso liberado automáticamente</div>
                     <div className="text-xs text-[#476482]">Red: {venue.ssid}</div>
                   </div>
@@ -545,7 +568,15 @@ export default function App() {
                               <Clock className="h-3 w-3" /> {formatCountdown(s.expiresAt)}
                             </span>
                           ) : (
-                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">{s.status}</span>
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">
+                              {s.status === 'revoked'
+                                ? 'Revocado'
+                                : s.status === 'expired'
+                                  ? 'Expirado'
+                                  : s.status === 'pending'
+                                    ? 'Pendiente'
+                                    : s.status}
+                            </span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -563,10 +594,6 @@ export default function App() {
             </div>
           </RevealSection>
         )}
-
-        <RevealSection delayMs={80}>
-          <LiveEngineShowcase />
-        </RevealSection>
         <RevealSection delayMs={140}>
           <ProjectStorySection
             githubRepoUrl={GITHUB_REPO_URL}

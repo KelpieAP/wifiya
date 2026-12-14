@@ -179,9 +179,9 @@ export function getHotspotStats(): HotspotStats {
   const totalRevenueMxn = Number(
     paid.reduce((acc, s) => acc + s.amountMxn, 0).toFixed(2)
   );
-  // Typical card terminal fee in Mexico (~3.6% + $3 MXN per microtransaction)
+  // Standard bank terminal fee benchmark in Mexico (4.06% IVA incl.)
   const commissionSavedMxn = Number(
-    paid.reduce((acc, s) => acc + s.amountMxn * 0.036 + 3, 0).toFixed(2)
+    paid.reduce((acc, s) => acc + s.amountMxn * 0.0406, 0).toFixed(2)
   );
 
   return {
@@ -191,4 +191,11 @@ export function getHotspotStats(): HotspotStats {
     totalPassesSold: paid.length,
     commissionSavedMxn,
   };
+}
+
+const INITIAL_SEED_SESSIONS: WifiSession[] = sessions.map((s) => ({ ...s }));
+
+export function resetDemoState(): void {
+  sessions.splice(0, sessions.length, ...INITIAL_SEED_SESSIONS.map((s) => ({ ...s })));
+  processedWebhooks.clear();
 }

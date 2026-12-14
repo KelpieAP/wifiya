@@ -115,7 +115,7 @@ export function ProjectStorySection({ githubRepoUrl, onOpenCodeModal }: ProjectS
               Roaming multi-sucursal
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Un mismo código de pase (`WIFI-XXXX-MX`) válido en toda la cadena de cafeterías o
+              Un mismo código de pase (<code className="font-mono">WIFI-XXXX-MX</code>) válido en toda la cadena de cafeterías o
               terminales de autobús de una misma red.
             </p>
           </div>

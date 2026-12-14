@@ -18,6 +18,7 @@ import {
   getSessionById,
   listSessions,
   markWebhookProcessed,
+  resetDemoState,
   revokeSession,
 } from './store.js';
 
@@ -242,6 +243,11 @@ app.post('/api/sessions/:id/revoke', (req, res) => {
     return;
   }
   res.json({ session });
+});
+
+app.post('/api/reset', (_req, res) => {
+  resetDemoState();
+  res.json({ ok: true, stats: getHotspotStats(), sessions: listSessions() });
 });
 
 // Serve frontend in production

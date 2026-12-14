@@ -1,34 +1,40 @@
 # WiFiYa
 
-Portal cautivo de **Wi-Fi de alta velocidad por hora o por día** con **CoDi®** vía **pey** a **$0.00 de comisión**, sin crear cuentas ni ingresar tarjetas.
+Portal cautivo de **Wi-Fi por hora o día con cobro CoDi®** vía **pey** a **$0.00 de comisión bancaria**, diseñado para cafeterías, coworks, terminales y hoteles en México.
 
 - **Demo en vivo:** https://wifiya.onrender.com
 - **Video Demo (YouTube):** https://youtu.be/F1csdrhxIfY
-> **Por qué nace:** Cafeterías, coworkings, centrales camioneras y hoteles enfrentan comisiones bancarias que vuelven incosteables los micropagos de $15–$35 MXN por acceso a internet. WiFiYa permite comprar un pase de Wi-Fi en segundos con CoDi® QR o Push y liberar la sesión automáticamente vía webhook en cuanto se confirma el pago.
+
+> **Por qué nace:** En micropagos de \$15 a \$65 MXN, una terminal bancaria tradicional se queda con hasta 4.06% en comisiones. WiFiYa convierte la pantalla cautiva en un pase tipo *boarding pass* que libera acceso inmediato con código `WIFI-XXXX-MX` multi-equipo tras el webhook de `pey`.
+
+## Para el Jurado (Verificación en 30 segundos)
+
+1. Abre **[wifiya.onrender.com](https://wifiya.onrender.com)** y elige **Pase Express (\$15.00 MXN)**, **Pase Trabajo (\$35.00 MXN)** o **Pase Día Completo (\$65.00 MXN)** (con **Modo Jurado \$0.01 MXN** activo).
+2. Presiona **Pagar y conectar ahora** para generar el QR real en `api.pey.mx`, luego **Simular pago aprobado**.
+3. Copia tu código `WIFI-XXXX-MX`, entra a **Panel Hotspot** (`/hotspot`) para ver el ahorro exacto del **4.06%** y prueba **Revocar** o **Reiniciar sesiones demo** en **Menú**.
 
 ## Flujo de arquitectura
 
 ```mermaid
 sequenceDiagram
-    participant U as Usuario (Celular/Laptop)
-    participant W as WiFiYa (Portal Cautivo + API)
+    participant U as Usuario Wi-Fi
+    participant W as WiFiYa (Portal Cautivo + Hotspot)
     participant P as pey API (CoDi®)
-    participant H as Panel Hotspot (/hotspot)
 
-    U->>W: Elige pase (1h / 3h / 24h) y método (QR o Push)
+    U->>W: Elige plan (1h / 3h / 24h) + CoDi® QR o Push
     W->>P: POST /codi/qr o /codi/pn
-    P-->>W: QR CoDi® o Notificación Push
-    U->>P: Aprueba pago en su app bancaria ($0 comisión)
+    P-->>U: QR CoDi® o Push bancario
+    U->>P: Autoriza pago ($0 comisión)
     P->>W: Webhook firmado (Standard Webhooks)
-    W-->>U: Libera acceso Wi-Fi + temporizador + código de pase
-    W-->>H: Actualiza dispositivos activos e ingresos en vivo
+    W-->>U: Libera pase WIFI-XXXX-MX + temporizador en vivo
+    W-->>W: Sincroniza Panel Hotspot (/hotspot) y ahorro 4.06%
 ```
 
-## Funcionalidades principales
+## Seguridad y Cumplimiento
 
-- **Portal cautivo sin fricción (`/`):** Selección de pase (1 hora, 3 horas o 24 horas), **Modo Demo $0.01 MXN** para pruebas reales con cualquier app bancaria CoDi®, y soporte para **QR CoDi®** y **CoDi® Push**.
-- **Liberación automática de acceso:** Verificación de webhooks firmados (`standardwebhooks`) + polling de respaldo para desbloquear el pase al instante con temporizador en vivo y código multi-dispositivo.
-- **Panel Hotspot (`/hotspot`):** Vista en tiempo real para el operador del lugar con sesiones activas, ingresos acumulados, comisiones ahorradas frente a terminales bancarias y revocación de pases en 1 clic.
+- **Cero custodia de fondos:** Liquidación directa cuenta-a-cuenta vía **Banxico CoDi® / SPEI** con `pey`.
+- **Webhooks verificados:** Firma `standardwebhooks` + bloqueo de duplicados por idempotencia.
+- **Privacidad (LFPDPPP):** Sin captura de correos, tarjetas ni contraseñas.
 
 ## Stack
 

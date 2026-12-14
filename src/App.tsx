@@ -59,6 +59,12 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const showToast = (type: 'ok' | 'err', text: string) => {
+    setToast({ type, text });
+    window.setTimeout(() => setToast((c) => (c?.text === text ? null : c)), 4000);
+  };
 
   const handleReset = async () => {
     setResetting(true);
@@ -69,6 +75,7 @@ export default function App() {
         if (data.stats) setStats(data.stats);
         if (data.sessions) setSessions(data.sessions);
         setActiveSession(null);
+        showToast('ok', 'Sesiones demo reiniciadas.');
       }
     } finally {
       setResetting(false);
@@ -188,11 +195,13 @@ export default function App() {
   const handleRevoke = async (id: string) => {
     await fetch(`/api/sessions/${id}/revoke`, { method: 'POST' });
     loadHotspot();
+    showToast('ok', 'Sesión revocada en el Hotspot.');
   };
 
   const handleCopyVoucher = (code: string) => {
     navigator.clipboard?.writeText(code);
     setCopiedCode(true);
+    showToast('ok', `Código ${code} copiado.`);
     setTimeout(() => setCopiedCode(false), 2000);
   };
 
@@ -200,6 +209,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen text-[#0B192C]">
+      {toast && (
+        <div className="pointer-events-auto fixed bottom-5 right-5 z-[80] max-w-sm rounded-2xl border border-[#CFE8FA] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
+          <div className="flex items-center gap-2">
+            <span className={`h-2 w-2 rounded-full ${toast.type === 'ok' ? 'bg-emerald-600' : 'bg-rose-600'}`} />
+            <span>{toast.text}</span>
+          </div>
+        </div>
+      )}
       {/* Airy Top Nav */}
       <header className="sticky top-0 z-30 border-b border-[#CFE8FA] bg-[#E8F4FE]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-10">
@@ -227,7 +244,13 @@ export default function App() {
             </button>
             <CompactMenu
               isDemoPesoMode={demoMode}
-              onToggleDemoPeso={() => setDemoMode((d) => !d)}
+              onToggleDemoPeso={() => {
+                setDemoMode((d) => {
+                  const next = !d;
+                  showToast('ok', next ? 'Modo Jurado ($0.01 MXN) activado.' : 'Modo Monto Real activado.');
+                  return next;
+                });
+              }}
               peyMode={peyMode}
               videoUrl="https://youtu.be/F1csdrhxIfY"
               githubRepoUrl={GITHUB_REPO_URL}
@@ -279,7 +302,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setActiveSession(null)}
-                      className="cursor-pointer rounded-xl bg-[#0284C7] px-4 py-2 text-xs font-bold text-white"
+                      className="scroll-mt-24 cursor-pointer rounded-xl bg-[#0284C7] px-4 py-2 text-xs font-bold text-white"
                     >
                       Comprar otro pase
                     </button>
@@ -323,11 +346,11 @@ export default function App() {
               </RevealSection>
             ) : activeSession && activeSession.status === 'pending' ? (
               <RevealSection>
-                <div className="mx-auto max-w-xl rounded-3xl border border-[#CFE8FA] bg-white p-7 shadow-lg">
+                <div className="mx-auto max-w-xl scroll-mt-24 rounded-3xl border border-[#CFE8FA] bg-white p-7 shadow-lg">
                   <button
                     type="button"
                     onClick={() => setActiveSession(null)}
-                    className="mb-4 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#476482] hover:text-[#0B192C]"
+                    className="mb-4 inline-flex scroll-mt-24 cursor-pointer items-center gap-1 text-xs font-semibold text-[#476482] hover:text-[#0B192C]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" /> Cambiar plan o método
                   </button>
@@ -336,8 +359,15 @@ export default function App() {
                       <h2 className="text-lg font-bold">{activeSession.planName} · {activeSession.speedMbps} Mbps</h2>
                       <p className="text-xs text-[#476482]">{activeSession.deviceLabel}</p>
                     </div>
-                    <div className="font-mono text-2xl font-bold text-[#0284C7]">
-                      {formatMoney(activeSession.chargedAmountMxn)}
+                    <div className="text-right">
+                      <div className="font-mono text-2xl font-bold text-[#0284C7]">
+                        {formatMoney(activeSession.amountMxn)} MXN
+                      </div>
+                      {activeSession.isDemo && (
+                        <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
+                          Demo $0.01 MXN
+                        </span>
+                      )}
                     </div>
                   </div>
 

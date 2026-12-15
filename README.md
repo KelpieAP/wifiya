@@ -1,5 +1,7 @@
 # WiFiYa
 
+[![CI](https://github.com/KelpieAP/wifiya/actions/workflows/ci.yml/badge.svg)](https://github.com/KelpieAP/wifiya/actions/workflows/ci.yml)
+
 Portal cautivo de **Wi-Fi por hora o día con cobro CoDi®** vía **pey** a **$0.00 de comisión bancaria**, diseñado para cafeterías, coworks, terminales y hoteles en México.
 
 - **Demo en vivo:** https://wifiya.onrender.com

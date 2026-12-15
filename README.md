@@ -5,7 +5,7 @@
 Portal cautivo de **Wi-Fi por hora o día con cobro CoDi®** vía **pey** a **$0.00 de comisión bancaria**, diseñado para cafeterías, coworks, terminales y hoteles en México.
 
 - **Demo en vivo:** https://wifiya.onrender.com
-- **Video Demo (YouTube):** https://youtu.be/F1csdrhxIfY
+- **Video Demo (YouTube):** https://youtu.be/3TwrnWJa9yY
 
 <!-- HACKATON-CRITERIA-START -->
 ## Guía rápida para el Jurado (5 Criterios Oficiales · Hackatón México 2026)
@@ -14,11 +14,11 @@ Portal cautivo de **Wi-Fi por hora o día con cobro CoDi®** vía **pey** a **$0
 
 | Criterio Oficial (Peso) | Segundo en Video | Qué demuestra | Evidencia en Código |
 | :--- | :---: | :--- | :--- |
-| **1. Uso de CoDi® y API de `pey` (30%)** | [`0:09` Generación QR](https://youtu.be/F1csdrhxIfY?t=9) · [`0:17` Escaneo real](https://youtu.be/F1csdrhxIfY?t=17) | Generación de QR CoDi® real en producción + escaneo en app bancaria | [server/peyClient.ts](server/peyClient.ts) |
-| **2. Impacto y relevancia (25%)** | [`0:00` Problema](https://youtu.be/F1csdrhxIfY?t=0) · [`0:23` Ahorro 4.06%](https://youtu.be/F1csdrhxIfY?t=23) | Cafeterías, hoteles y terminales monetizan su Wi-Fi con micropagos CoDi® sin comisión mínima | [README.md](README.md) |
-| **3. Experiencia y diseño (15%)** | [`0:09` Flujo UX](https://youtu.be/F1csdrhxIfY?t=9) | Portal cautivo tipo boarding pass (1h, 3h, 24h) en 1 clic sin crear cuentas ni bajar apps | [src/App.tsx](src/App.tsx) |
-| **4. Ejecución técnica (15%)** | [`0:23` Webhook e Idempotencia](https://youtu.be/F1csdrhxIfY?t=23) | Generación de voucher multi-equipo con temporizador en vivo, webhook HMAC-SHA256 y Panel Hotspot | [server/index.ts](server/index.ts) · [server/store.ts](server/store.ts) |
-| **5. Originalidad (15%)** | [`0:00` Propuesta](https://youtu.be/F1csdrhxIfY?t=0) · [`0:32` Ventajas](https://youtu.be/F1csdrhxIfY?t=32) | Micropagos CoDi® desde $15 MXN (o $0.01 demo) rentables gracias al 0% de comisión en SPEI | [src/App.tsx](src/App.tsx) |
+| **1. Uso de CoDi® y API de `pey` (30%)** | [`0:09` Generación QR](https://youtu.be/3TwrnWJa9yY?t=9) · [`0:17` Escaneo real](https://youtu.be/3TwrnWJa9yY?t=17) | Generación de QR CoDi® real en producción + escaneo en app bancaria | [server/peyClient.ts](server/peyClient.ts) |
+| **2. Impacto y relevancia (25%)** | [`0:00` Problema](https://youtu.be/3TwrnWJa9yY?t=0) · [`0:23` Ahorro 4.06%](https://youtu.be/3TwrnWJa9yY?t=23) | Cafeterías, hoteles y terminales monetizan su Wi-Fi con micropagos CoDi® sin comisión mínima | [README.md](README.md) |
+| **3. Experiencia y diseño (15%)** | [`0:09` Flujo UX](https://youtu.be/3TwrnWJa9yY?t=9) | Portal cautivo tipo boarding pass (1h, 3h, 24h) en 1 clic sin crear cuentas ni bajar apps | [src/App.tsx](src/App.tsx) |
+| **4. Ejecución técnica (15%)** | [`0:23` Webhook e Idempotencia](https://youtu.be/3TwrnWJa9yY?t=23) | Generación de voucher multi-equipo con temporizador en vivo, webhook HMAC-SHA256 y Panel Hotspot | [server/index.ts](server/index.ts) · [server/store.ts](server/store.ts) |
+| **5. Originalidad (15%)** | [`0:00` Propuesta](https://youtu.be/3TwrnWJa9yY?t=0) · [`0:32` Ventajas](https://youtu.be/3TwrnWJa9yY?t=32) | Micropagos CoDi® desde $15 MXN (o $0.01 demo) rentables gracias al 0% de comisión en SPEI | [src/App.tsx](src/App.tsx) |
 
 ## Ventajas clave frente a otras propuestas
 

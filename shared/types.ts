@@ -34,6 +34,7 @@ export interface WifiSession {
   activatedAt?: number;
   expiresAt?: number;
   paidVia?: 'webhook' | 'polling' | 'simulation';
+  idempotencyBlocked?: number;
   isDemo: boolean;
 }
 

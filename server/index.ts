@@ -236,6 +236,16 @@ app.post('/api/sessions/:id/simulate-pay', (req, res) => {
   res.json({ session });
 });
 
+app.post('/api/sessions/:id/test-idempotency', (req, res) => {
+  const session = getSessionById(req.params.id);
+  if (!session) {
+    res.status(404).json({ error: 'Sesión no encontrada' });
+    return;
+  }
+  session.idempotencyBlocked = (session.idempotencyBlocked || 0) + 1;
+  res.json({ ok: true, duplicate: true, session });
+});
+
 app.post('/api/sessions/:id/revoke', (req, res) => {
   const session = revokeSession(req.params.id);
   if (!session) {

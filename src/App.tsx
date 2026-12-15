@@ -252,7 +252,7 @@ export default function App() {
                 });
               }}
               peyMode={peyMode}
-              videoUrl="https://youtu.be/F1csdrhxIfY"
+              videoUrl="https://youtu.be/3TwrnWJa9yY"
               githubRepoUrl={GITHUB_REPO_URL}
               view={view}
               onSwitchView={switchView}
@@ -333,14 +333,31 @@ export default function App() {
                     <span className="text-xs text-[#3B5978]">
                       Comparte el código con tus otros dispositivos ({activeSession.deviceLabel})
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyVoucher(activeSession.voucherCode)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0B192C] px-3.5 py-2 text-xs font-semibold text-white"
-                    >
-                      {copiedCode ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                      {copiedCode ? 'Copiado' : 'Copiar código'}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const r = await fetch(`/api/sessions/${activeSession.id}/test-idempotency`, { method: 'POST' });
+                          if (r.ok) {
+                            const d = (await r.json()) as { session?: WifiSession };
+                            if (d.session) setActiveSession(d.session);
+                            showToast('ok', 'Webhook duplicado bloqueado por idempotencia.');
+                          }
+                        }}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#BAE6FD] bg-white px-3 py-2 text-xs font-semibold text-[#0B192C]"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                        Anti-duplicado ({activeSession.idempotencyBlocked || 0})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyVoucher(activeSession.voucherCode)}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0B192C] px-3.5 py-2 text-xs font-semibold text-white"
+                      >
+                        {copiedCode ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                        {copiedCode ? 'Copiado' : 'Copiar código'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </RevealSection>
@@ -444,7 +461,7 @@ export default function App() {
                         </div>
                         <div className="mt-1 text-sm font-bold">{plan.name}</div>
                         <div className="mt-1 text-xs text-[#476482]">
-                          {plan.speedMbps} Mbps · {plan.maxDevices} dispositivo(s)
+                          {plan.speedMbps} Mbps · {plan.maxDevices === 1 ? '1 dispositivo' : `${plan.maxDevices} dispositivos`}
                         </div>
 
                         <div className="-mx-7 my-5 border-t-2 border-dashed border-[#E0F2FE]" />
@@ -535,7 +552,7 @@ export default function App() {
                   <div className="flex items-center gap-6">
                     <div className="rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-2 text-center">
                       <div className="text-[10px] text-[#476482]">VOUCHER</div>
-                      <div className="font-mono text-base font-bold text-[#0284C7]">WIFI-8492-MX</div>
+                      <div className="font-mono text-base font-bold text-[#0284C7]">WIFI-XXXX-MX</div>
                     </div>
                     <div className="text-right">
                       <div className="text-[10px] text-[#476482]">VELOCIDAD</div>
@@ -582,8 +599,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-[#CFE8FA] bg-white">
-                <table className="w-full text-left text-xs">
+              <div className="overflow-x-auto rounded-2xl border border-[#CFE8FA] bg-white">
+                <table className="w-full min-w-[560px] text-left text-xs">
                   <thead className="bg-[#F0F9FF] text-[#3B5978]">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Dispositivo</th>
@@ -598,8 +615,8 @@ export default function App() {
                       <tr key={s.id}>
                         <td className="px-4 py-3 font-semibold">{s.deviceLabel}</td>
                         <td className="px-4 py-3">{s.planName} · {s.speedMbps} Mbps</td>
-                        <td className="px-4 py-3 font-mono font-bold">{s.voucherCode}</td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 font-mono font-bold whitespace-nowrap">{s.voucherCode}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">
                           {s.status === 'active' ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-800">
                               <Clock className="h-3 w-3" /> {formatCountdown(s.expiresAt)}

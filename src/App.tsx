@@ -210,7 +210,7 @@ export default function App() {
   return (
     <div className="min-h-screen text-[#0B192C]">
       {toast && (
-        <div className="pointer-events-auto fixed bottom-5 right-5 z-[80] max-w-sm rounded-2xl border border-[#CFE8FA] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
+        <div role="status" aria-live="polite" className="pointer-events-auto fixed bottom-5 right-5 z-[80] max-w-sm rounded-2xl border border-[#CFE8FA] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${toast.type === 'ok' ? 'bg-emerald-600' : 'bg-rose-600'}`} />
             <span>{toast.text}</span>
@@ -361,7 +361,7 @@ export default function App() {
                     </div>
                     <div className="text-right">
                       <div className="font-mono text-2xl font-bold text-[#0284C7]">
-                        {formatMoney(activeSession.amountMxn)} MXN
+                        {formatMoney(activeSession.amountMxn)}
                       </div>
                       {activeSession.isDemo && (
                         <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
@@ -402,7 +402,14 @@ export default function App() {
               <RevealSection>
                 {/* 3 Boarding-Pass Style WiFi Plan Tickets */}
                 <div className="grid gap-6 md:grid-cols-3">
-                  {plans.map((plan) => {
+                  {plans.length === 0
+                    ? [1, 2, 3].map((n) => (
+                        <div
+                          key={n}
+                          className="min-h-[226px] animate-pulse rounded-3xl border border-[#CFE8FA] bg-white/70 p-7"
+                        />
+                      ))
+                    : plans.map((plan) => {
                     const selected = plan.id === selectedPlanId;
                     return (
                       <button
